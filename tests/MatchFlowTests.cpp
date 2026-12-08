@@ -1,5 +1,8 @@
 // Match flow module tests: phases, rounds, score limit, elimination with teams, co-op wins and losses
-#include "matchflow/sim/MatchFlow.h"
+#include "matchflow/sim/MatchFlowSystem.h"
+
+#include "mealkit/core/Composition.h"
+#include "mealkit/sim/Pool.h"
 
 #include <cstdio>
 
@@ -12,7 +15,40 @@ static int g_failed = 0;
         }                                                                                                              \
     } while (0)
 
+// The registered system: composition says `kind Match`, the game writes who is there, events come out of the step
+static void composedMatch() {
+    namespace systems = mealkit::systems;
+    struct Parts {
+        systems::ComponentStore parts;
+    };
+    systems::Composition composition;
+    std::vector<std::string> errors;
+    CHECK(systems::parseComposition(
+        "@format compose 1\nkind Match\n  use matchflow\n    minPlayers 2\n    rounds 1\n    roundLength 10\n  use screens\norder\n  matchflow\n",
+        "t", composition, errors));
+    Parts state;
+    systems::Runner runner;
+    // `screens` is a view system of another module: this build has only matchflow, so setup must name it
+    CHECK(!runner.setup(composition, {}, state.parts, errors) && !errors.empty());
+    composition.kinds[0].uses.pop_back();
+    errors.clear();
+    CHECK(runner.setup(composition, {}, state.parts, errors) && errors.empty());
+    auto* match = state.parts.edit<matchflow::Match>(systems::kMatchKind, 0, "matchflow");
+    CHECK(match != nullptr);
+    if (!match) return;
+    match->present = 0b11;
+    match->alive = 0b11;
+    runner.clearEvents();
+    runner.step(state.parts, 1);
+    CHECK(match->flow.phase == matchflow::FlowPhase::Playing && match->flow.round == 1); // no countdown: straight in
+    CHECK(runner.events().size() == 1 && runner.events()[0].event.event == 1); // roundStart
+    runner.clearEvents();
+    CHECK(runner.act(state.parts, systems::kMatchKind, mealkit::sim::Id<int>{0, 1}, "matchflow", "finishRound", 0.0f, 2));
+    CHECK(match->flow.phase == matchflow::FlowPhase::RoundEnd && match->flow.roundWinner == 0);
+}
+
 int main() {
+    composedMatch();
     using matchflow::FlowEvent;
     using matchflow::FlowPhase;
     matchflow::MatchRules r;

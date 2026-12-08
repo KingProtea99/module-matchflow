@@ -14,6 +14,6 @@ foreach(h IN LISTS module_headers)
     file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/inc/matchflow/${rel}" CONTENT "#include \"${h}\"\n" @ONLY)
 endforeach()
 
-add_executable(matchflow_tests MatchFlowTests.cpp)
+add_executable(matchflow_tests MatchFlowTests.cpp "${module_dir}/sim/MatchFlowSystem.cpp")
 target_link_libraries(matchflow_tests PRIVATE mealkit_core)
 target_include_directories(matchflow_tests PRIVATE "${CMAKE_BINARY_DIR}/inc")
