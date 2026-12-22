@@ -2,11 +2,17 @@
 
 The phases of a match: waiting until enough players are in, a start countdown, rounds that end on a score limit, a time limit or elimination, best of N, and a results phase. Free for all, teams, or co-op against the game.
 
-- Version 0.2.0, engine 0.9, requires the engine modules `sim` and `session`
+- Version 0.3.0, engine 0.9, requires the engine modules `sim` and `session`
 - State: `matchflow::MatchFlow` (phase, phase end tick, round, winners, rounds won per side)
 - Simulation: `sim/MatchFlow.h` (header only)
 
 Until engine 0.9.8 this was `mealkit/sim/MatchFlow.h` in the engine. Games that used it change the include to `matchflow/sim/MatchFlow.h` and `mealkit::sim::` to `matchflow::` (the type and function names are the same).
+
+## In the editor
+
+[Modules] > matchflow > **Demo**, once the project's game code is built. A match with four players you switch in and out. The current phase, the rounds won and the event of every change are shown while the rules are sliders. The window ends with the code a game needs for it.
+
+![The matchflow demo](images/demo.png)
 
 ## Designer surface
 
@@ -87,4 +93,5 @@ Transitions depend only on tick numbers and the players passed in, never on real
 
 ## Version history
 
+- 0.3.0: demo in the editor (`editor/`)
 - 0.1.0: first version, moved from the engine's `mealkit/sim/MatchFlow.h` (sim module 0.1.2) with the same behaviour
