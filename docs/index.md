@@ -2,7 +2,7 @@
 
 The phases of a match: waiting until enough players are in, a start countdown, rounds that end on a score limit, a time limit or elimination, best of N, and a results phase. Free for all, teams, or co-op against the game.
 
-- Version 0.3.0, engine 0.9, requires the engine modules `sim` and `session`
+- Version 0.3.1, engine 0.9, requires the engine modules `sim` and `session`
 - State: `matchflow::MatchFlow` (phase, phase end tick, round, winners, rounds won per side)
 - Simulation: `sim/MatchFlow.h` (header only)
 
@@ -93,5 +93,6 @@ Transitions depend only on tick numbers and the players passed in, never on real
 
 ## Version history
 
+- 0.3.1: short summary, features, Korean text, cover and demo clip for the registry site
 - 0.3.0: demo in the editor (`editor/`)
 - 0.1.0: first version, moved from the engine's `mealkit/sim/MatchFlow.h` (sim module 0.1.2) with the same behaviour
