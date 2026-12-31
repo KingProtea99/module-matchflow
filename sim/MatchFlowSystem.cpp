@@ -28,12 +28,13 @@ MatchRules rulesOf(const Tuning& t) {
     return r;
 }
 
-void report(Context& c, u32 slot, FlowEvent e) {
+// won: the round that ended had a winner. A flow row picks it with `from won` or `from lost`
+void report(Context& c, u32 slot, FlowEvent e, bool won) {
     switch (e) {
     case FlowEvent::None: break;
     case FlowEvent::CountdownStart: c.emit(kCountdownStart, slot); break;
     case FlowEvent::RoundStart: c.emit(kRoundStart, slot); break;
-    case FlowEvent::RoundEnd: c.emit(kRoundEnd, slot); break;
+    case FlowEvent::RoundEnd: c.emit(kRoundEnd, slot, mealkit::systems::kNoObject, 1.0f, won ? "won" : "lost"); break;
     case FlowEvent::MatchEnd: c.emit(kMatchEnd, slot); break;
     }
 }
@@ -47,7 +48,8 @@ void step(Context& c, Components<Match> all) {
             players[i].alive = (m.alive >> i & 1) != 0;
             players[i].score = m.score[i];
         }
-        report(c, slot, advanceMatch(m.flow, rules, c.tick, players));
+        const FlowEvent e = advanceMatch(m.flow, rules, c.tick, players);
+        report(c, slot, e, m.flow.roundWinner != kNoSide);
     });
 }
 
@@ -55,7 +57,7 @@ void step(Context& c, Components<Match> all) {
 bool act(Context& c, Match& m, u32 slot, u32 action, f32 amount) {
     if (action != kFinishRound) return false;
     const FlowEvent e = finishRound(m.flow, rulesOf(c.tuningAs<Tuning>()), c.tick, amount < 0 ? kNoSide : static_cast<u32>(amount));
-    report(c, slot, e);
+    report(c, slot, e, m.flow.roundWinner != kNoSide);
     return e != FlowEvent::None;
 }
 

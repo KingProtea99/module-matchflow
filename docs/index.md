@@ -96,3 +96,7 @@ Transitions depend only on tick numbers and the players passed in, never on real
 - 0.3.1: short summary, features, Korean text, cover and demo clip for the registry site
 - 0.3.0: demo in the editor (`editor/`)
 - 0.1.0: first version, moved from the engine's `mealkit/sim/MatchFlow.h` (sim module 0.1.2) with the same behaviour
+
+## Won or lost
+
+In `assets/tables/flow.table` a row on `matchflow.roundEnd` can say `from won` (the round had a winner) or `from lost` (nobody won, for example a co-op team that ran out of time). Without `from` it runs either way.
